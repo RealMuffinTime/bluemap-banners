@@ -1,7 +1,6 @@
 package dev.nincodedo.bluemapbanners;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import de.bluecolored.bluemap.api.BlueMapAPI;
@@ -21,11 +20,14 @@ import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -49,7 +51,6 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 
-import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -181,7 +182,7 @@ public class BlueMapBanners implements ModInitializer {
     private void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess, Commands.CommandSelection environment) {
         final LiteralCommandNode<CommandSourceStack> baseCommand = dispatcher
                 .register(literal("bluemapbanners")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR)))
                         .executes(this::baseCommandResponse)
 
                         .then(literal(Config.NOTIFY_PLAYER_ON_BANNER_PLACE.getKey()).executes(context -> {
@@ -384,8 +385,8 @@ public class BlueMapBanners implements ModInitializer {
                                             return 1;
                                         })
 
-                                        .then(argument(Config.MARKER_MAX_VIEW_DISTANCE.getKey(), greedyString()) .executes(context -> {
-                                            configManager.setConfig(Config.MARKER_MAX_VIEW_DISTANCE, Integer.parseInt(StringArgumentType.getString(context, Config.MARKER_MAX_VIEW_DISTANCE.getKey())));
+                                        .then(argument(Config.MARKER_MAX_VIEW_DISTANCE.getKey(), IntegerArgument.integer()) .executes(context -> {
+                                            configManager.setConfig(Config.MARKER_MAX_VIEW_DISTANCE, IntegerArgument.getInteger(context, Config.MARKER_MAX_VIEW_DISTANCE.getKey()));
                                             context.getSource().sendSuccess(() -> Component.translatable(
                                                     "bluemapbanners.commands.markerMaxViewDistance.update",
                                                     configManager.getConfig(Config.MARKER_MAX_VIEW_DISTANCE)
@@ -403,8 +404,8 @@ public class BlueMapBanners implements ModInitializer {
                                             return 1;
                                         })
 
-                                        .then(argument(Config.BLUEMAP_URL.getKey(), greedyString()) .executes(context -> {
-                                            configManager.setConfig(Config.BLUEMAP_URL, StringArgumentType.getString(context, Config.BLUEMAP_URL.getKey()));
+                                        .then(argument(Config.BLUEMAP_URL.getKey(), StringArgument.greedyString()) .executes(context -> {
+                                            configManager.setConfig(Config.BLUEMAP_URL, StringArgument.getString(context, Config.BLUEMAP_URL.getKey()));
                                             context.getSource().sendSuccess(() -> Component.translatable(
                                                     "bluemapbanners.commands.bluemapUrl.update",
                                                     configManager.getConfig(Config.BLUEMAP_URL)
@@ -456,8 +457,8 @@ public class BlueMapBanners implements ModInitializer {
                                             return 1;
                                         })
 
-                                        .then(argument(Config.MARKER_SET_NAME.getKey(), greedyString()) .executes(context -> {
-                                            configManager.setConfig(Config.MARKER_SET_NAME, StringArgumentType.getString(context, Config.MARKER_SET_NAME.getKey()));
+                                        .then(argument(Config.MARKER_SET_NAME.getKey(), StringArgument.greedyString()) .executes(context -> {
+                                            configManager.setConfig(Config.MARKER_SET_NAME, StringArgument.getString(context, Config.MARKER_SET_NAME.getKey()));
                                             context.getSource().sendSuccess(() -> Component.translatable(
                                                     "bluemapbanners.commands.markerSetName.update",
                                                     configManager.getConfig(Config.MARKER_SET_NAME)
@@ -502,7 +503,7 @@ public class BlueMapBanners implements ModInitializer {
 
         dispatcher.register(literal("bb")
                 .redirect(baseCommand)
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_MODERATOR)))
                 .executes(this::baseCommandResponse)
         );
     }
