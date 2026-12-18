@@ -1,3 +1,7 @@
+## Version [v3.1.2](https://github.com/RealMuffinTime/bluemap-banners/releases/tag/v3.1.2) - 2026-12-18
+### Changes
+- Update to Minecraft `26.4.1`
+
 ## Version [v3.1.1](https://github.com/RealMuffinTime/bluemap-banners/releases/tag/v3.1.1) - 2026-12-15
 ### Changes
 - Update to Minecraft `26.4`
